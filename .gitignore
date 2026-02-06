@@ -1,0 +1,14 @@
+# Ignore the virtual environment (so you don't upload 50,000 library files)
+venv/
+
+# Ignore the secrets file (CRITICAL: keeps your API key off the internet)
+.env
+
+# Ignore temporary editor files
+.idea/
+__pycache__/
+*.pyc
+
+# Optional: Ignore the downloaded data (if you want to keep your repo small)
+data/lyrics/
+data/chords/
