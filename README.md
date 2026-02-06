@@ -3,14 +3,14 @@
 **Author:** Tyler Desmarais  
 **Course:** SEG 4180  
 
-## 📖 Project Overview
+## Project Overview
 Harmony Flow is a creative co-pilot designed to help musicians overcome "writer's block." It combines two distinct AI models to assist with the songwriting process:
 1.  **Lyrical Generation (RAG):** Suggests lyrics based on a specific "vibe" or artist style using Retrieval-Augmented Generation .
 2.  **Chord Prediction (LSTM):** Predicts the next logical chord in a progression to ensure musical coherence .
 
 The goal is to create a tool that grounds generation in existing songs, making the output feel authentic rather than randomized .
 
-## 🏗️ Architecture
+## Architecture
 The system consists of three main components :
 
 ### 1. Lyrical Generation (RAG)
@@ -25,7 +25,7 @@ The system consists of three main components :
 * **Goal:** Coordinate the two models and serve them via a web interface .
 * **Logic:** The sentiment of the generated lyrics (e.g., "sad") will influence the "mode" of the chord generator (e.g., favoring minor keys) .
 
-## 🛠️ Tech Stack
+## Tech Stack
 * **Language:** Python
 * **API Framework:** FastAPI 
 * **Vector Database:** ChromaDB or Pinecone 
