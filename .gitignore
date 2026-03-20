@@ -1,14 +1,22 @@
-# Ignore the virtual environment (so you don't upload 50,000 library files)
+# Environments / Secrets (CRITICAL: keeps your API keys off the internet)
+.env
+.venv/
 venv/
 
-# Ignore the secrets file (CRITICAL: keeps your API key off the internet)
-.env
-
-# Ignore temporary editor files
-.idea/
+# Python Cache
 __pycache__/
 *.pyc
 
-# Optional: Ignore the downloaded data (if you want to keep your repo small)
-data/lyrics/
-data/chords/
+# IDEs
+.idea/
+.vscode/
+
+# Generated Data (Keeps repo small)
+data/lyrics/*.json
+data/chords/*.json
+data/*.npy
+data/*.json
+
+# Model Checkpoints & Indexes
+models/lstm_chords/*.pt
+models/rag_lyrics/vector_index/
