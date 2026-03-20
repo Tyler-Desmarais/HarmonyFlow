@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HarmonyFlow — AI Songwriting Assistant</title>
+  <meta name="description" content="HarmonyFlow: A hybrid RAG + LSTM AI co-pilot that generates lyrics and chord progressions from your creative vibe." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Background ── -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ── Header ── -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">♪</span>
+      <span class="logo-text">HarmonyFlow</span>
+    </div>
+    <div class="status-badge" id="statusBadge">
+      <span class="status-dot"></span>
+      <span id="statusText">Connecting…</span>
+    </div>
+  </header>
+
+  <!-- ── Hero ── -->
+  <main class="main-content">
+    <section class="hero">
+      <h1 class="hero-title">
+        Your AI <span class="gradient-text">Songwriting</span><br/>Co-Pilot
+      </h1>
+      <p class="hero-sub">
+        Describe a vibe. Get lyrics grounded in real songs + a harmonically
+        coherent chord progression — powered by RAG and LSTM.
+      </p>
+    </section>
+
+    <!-- ── Input Card ── -->
+    <section class="card input-card" aria-label="Song generation inputs">
+
+      <div class="form-group">
+        <label for="vibeInput" class="form-label">✨ Describe your vibe</label>
+        <textarea
+          id="vibeInput"
+          class="form-textarea"
+          rows="3"
+          maxlength="300"
+          placeholder="e.g. melancholic acoustic ballad about a rainy winter night…"
+          aria-describedby="vibeHint"
+        ></textarea>
+        <span class="form-hint" id="vibeHint"><span id="charCount">0</span>/300</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="seedChord" class="form-label">🎸 Seed chord</label>
+          <select id="seedChord" class="form-select">
+            <optgroup label="Major">
+              <option value="C">C major</option>
+              <option value="G">G major</option>
+              <option value="D">D major</option>
+              <option value="A">A major</option>
+              <option value="E">E major</option>
+              <option value="F">F major</option>
+              <option value="Bb">Bb major</option>
+              <option value="Eb">Eb major</option>
+            </optgroup>
+            <optgroup label="Minor">
+              <option value="Am" selected>A minor</option>
+              <option value="Em">E minor</option>
+              <option value="Dm">D minor</option>
+              <option value="Bm">B minor</option>
+              <option value="Gm">G minor</option>
+              <option value="Cm">C minor</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-group half">
+          <label for="numChords" class="form-label">
+            🎵 Chord count: <strong id="numChordsLabel">8</strong>
+          </label>
+          <input type="range" id="numChords" class="form-range"
+                 min="4" max="16" step="2" value="8"
+                 aria-valuenow="8" aria-valuemin="4" aria-valuemax="16" />
+        </div>
+      </div>
+
+      <button id="generateBtn" class="generate-btn" aria-live="polite">
+        <span class="btn-icon">⚡</span>
+        <span class="btn-text">Generate Song</span>
+      </button>
+    </section>
+
+    <!-- ── Output Card (hidden until first result) ── -->
+    <section class="card output-card" id="outputCard" aria-live="polite" aria-label="Generated song output" hidden>
+
+      <div class="output-header">
+        <div class="output-meta" id="outputMeta"></div>
+        <button class="copy-btn" id="copyBtn" title="Copy to clipboard">⎘ Copy</button>
+      </div>
+
+      <!-- Lyrics -->
+      <div class="lyrics-section">
+        <h2 class="section-label">🎤 Generated Verse</h2>
+        <div class="lyrics-block" id="lyricsBlock"></div>
+      </div>
+
+      <!-- Chord Progression -->
+      <div class="chords-section">
+        <h2 class="section-label">🎼 Chord Progression</h2>
+        <div class="key-badge-row">
+          <span class="key-badge" id="keyBadge"></span>
+          <span class="sentiment-badge" id="sentimentBadge"></span>
+        </div>
+        <div class="chord-track" id="chordTrack" role="list"></div>
+      </div>
+
+      <!-- Info footer -->
+      <div class="output-footer" id="outputFooter"></div>
+
+    </section>
+
+    <!-- ── Loading State ── -->
+    <div class="loading-overlay" id="loadingOverlay" hidden aria-label="Generating…">
+      <div class="loading-cards">
+        <div class="loading-card lc-1">
+          <div class="lc-icon">📝</div>
+          <div class="lc-label">Retrieving lyrics…</div>
+        </div>
+        <div class="loading-arrow">→</div>
+        <div class="loading-card lc-2">
+          <div class="lc-icon">🤖</div>
+          <div class="lc-label">Generating verse…</div>
+        </div>
+        <div class="loading-arrow">→</div>
+        <div class="loading-card lc-3">
+          <div class="lc-icon">🎵</div>
+          <div class="lc-label">Predicting chords…</div>
+        </div>
+      </div>
+      <div class="loading-note">This may take ~20s on first load</div>
+    </div>
+
+    <!-- ── Error Banner ── -->
+    <div class="error-banner" id="errorBanner" hidden role="alert">
+      <span class="error-icon">⚠</span>
+      <span id="errorMsg"></span>
+    </div>
+
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="site-footer">
+    <p>HarmonyFlow · SEG 4180 · Tyler Desmarais · 2026</p>
+    <p class="footer-stack">RAG · ChromaDB · Mistral-7B · PyTorch LSTM · FastAPI</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
