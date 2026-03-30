@@ -104,7 +104,7 @@ function renderChords(chords) {
 }
 
 // ── Sentiment badge ───────────────────────────────────────────────────────────
-const SENTIMENT_EMOJI = { sad: "😢 Sad", happy: "😊 Happy", neutral: "😐 Neutral" };
+const SENTIMENT_LABEL = { sad: "Melancholic", happy: "Upbeat", neutral: "Neutral" };
 
 // ── Generate ──────────────────────────────────────────────────────────────────
 async function generate() {
@@ -161,21 +161,21 @@ function renderResult(data, vibe) {
   renderChords(data.chords);
 
   // Badges
-  keyBadge.textContent = `🎹 Key: ${data.key_suggestion}`;
-  const sentLabel = SENTIMENT_EMOJI[data.sentiment.label] || data.sentiment.label;
-  sentimentBadge.textContent = `${sentLabel} (${data.sentiment.polarity >= 0 ? "+" : ""}${data.sentiment.polarity})`;
+  keyBadge.textContent = `Key: ${data.key_suggestion}`;
+  const sentLabel = SENTIMENT_LABEL[data.sentiment.label] || data.sentiment.label;
+  sentimentBadge.textContent = `${sentLabel} · ${data.sentiment.polarity >= 0 ? "+" : ""}${data.sentiment.polarity}`;
 
   // Meta chips
   outputMeta.innerHTML = [
-    `<span class="meta-chip">🎸 Seed: ${data.chords[0]}</span>`,
-    `<span class="meta-chip">🤖 LLM: ${data.used_llm ? "Mistral-7B" : "Template"}</span>`,
-    `<span class="meta-chip">📚 ${data.fragments_used} fragments used</span>`,
+    `<span class="meta-chip">seed: ${data.chords[0]}</span>`,
+    `<span class="meta-chip">llm: ${data.used_llm ? "llama-3.3" : "template"}</span>`,
+    `<span class="meta-chip">${data.fragments_used} fragments</span>`,
   ].join("");
 
   // Footer
   outputFooter.innerHTML = [
-    `<span class="footer-chip">🎼 ${data.chords.length} chords · ${data.mode} mode</span>`,
-    `<span class="footer-chip">🔍 Vibe: "${vibe.slice(0, 40)}${vibe.length > 40 ? "…" : ""}"</span>`,
+    `<span class="footer-chip">${data.chords.length} chords &middot; ${data.mode} mode</span>`,
+    `<span class="footer-chip">vibe: &ldquo;${vibe.slice(0, 48)}${vibe.length > 48 ? "\u2026" : ""}&rdquo;</span>`,
   ].join("");
 
   // Show output
@@ -217,7 +217,7 @@ copyBtn.addEventListener("click", async () => {
 function setLoading(on) {
   loadingOverlay.hidden = !on;
   generateBtn.disabled  = on;
-  generateBtn.querySelector(".btn-text").textContent = on ? "Generating…" : "Generate Song";
+  generateBtn.querySelector(".btn-text").textContent = on ? "Generating\u2026" : "Generate";
 }
 
 function showError(msg) {
