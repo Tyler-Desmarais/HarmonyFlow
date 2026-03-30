@@ -7,39 +7,42 @@
   <meta name="description" content="HarmonyFlow: A hybrid RAG + LSTM AI co-pilot that generates lyrics and chord progressions from your creative vibe." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- ── Background ── -->
-  <div class="bg-orbs" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
+  <!-- Grain texture overlay -->
+  <div class="grain" aria-hidden="true"></div>
 
   <!-- ── Header ── -->
   <header class="site-header">
-    <div class="logo">
-      <span class="logo-icon">♪</span>
-      <span class="logo-text">HarmonyFlow</span>
-    </div>
-    <div class="status-badge" id="statusBadge">
-      <span class="status-dot"></span>
-      <span id="statusText">Connecting…</span>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-mark">&#9834;</span>
+        <span class="logo-text">HarmonyFlow</span>
+        <span class="logo-subtitle">AI Songwriting</span>
+      </div>
+      <div class="status-badge" id="statusBadge">
+        <span class="status-dot"></span>
+        <span id="statusText">Connecting&hellip;</span>
+      </div>
     </div>
   </header>
 
-  <!-- ── Hero ── -->
+  <!-- ── Main ── -->
   <main class="main-content">
+
+    <!-- Hero -->
     <section class="hero">
+      <p class="hero-eyebrow">Your creative co-pilot</p>
       <h1 class="hero-title">
-        Your AI <span class="gradient-text">Songwriting</span><br/>Co-Pilot
+        <em>What does your</em><br>
+        song feel like?
       </h1>
       <p class="hero-sub">
-        Describe a vibe. Get lyrics grounded in real songs + a harmonically
-        coherent chord progression — powered by RAG and LSTM.
+        Describe a vibe. Get original lyrics grounded in real songs,
+        paired with a harmonically coherent chord progression — powered by RAG and LSTM.
       </p>
     </section>
 
@@ -47,21 +50,21 @@
     <section class="card input-card" aria-label="Song generation inputs">
 
       <div class="form-group">
-        <label for="vibeInput" class="form-label">✨ Describe your vibe</label>
+        <label for="vibeInput" class="form-label">Describe your vibe</label>
         <textarea
           id="vibeInput"
           class="form-textarea"
           rows="3"
           maxlength="300"
-          placeholder="e.g. melancholic acoustic ballad about a rainy winter night…"
+          placeholder="e.g. slow burning love song, late summer nostalgia, driving through a ghost town at 3am…"
           aria-describedby="vibeHint"
         ></textarea>
-        <span class="form-hint" id="vibeHint"><span id="charCount">0</span>/300</span>
+        <span class="form-hint" id="vibeHint"><span id="charCount">0</span> / 300</span>
       </div>
 
       <div class="form-row">
         <div class="form-group half">
-          <label for="seedChord" class="form-label">🎸 Seed chord</label>
+          <label for="seedChord" class="form-label">Seed chord</label>
           <select id="seedChord" class="form-select">
             <optgroup label="Major">
               <option value="C">C major</option>
@@ -70,8 +73,8 @@
               <option value="A">A major</option>
               <option value="E">E major</option>
               <option value="F">F major</option>
-              <option value="Bb">Bb major</option>
-              <option value="Eb">Eb major</option>
+              <option value="Bb">B&#9837; major</option>
+              <option value="Eb">E&#9837; major</option>
             </optgroup>
             <optgroup label="Minor">
               <option value="Am" selected>A minor</option>
@@ -86,7 +89,7 @@
 
         <div class="form-group half">
           <label for="numChords" class="form-label">
-            🎵 Chord count: <strong id="numChordsLabel">8</strong>
+            Chord count &mdash; <strong id="numChordsLabel">8</strong>
           </label>
           <input type="range" id="numChords" class="form-range"
                  min="4" max="16" step="2" value="8"
@@ -95,28 +98,28 @@
       </div>
 
       <button id="generateBtn" class="generate-btn" aria-live="polite">
-        <span class="btn-icon">⚡</span>
-        <span class="btn-text">Generate Song</span>
+        <span class="btn-text">Generate</span>
+        <span class="btn-arrow">&rarr;</span>
       </button>
     </section>
 
-    <!-- ── Output Card (hidden until first result) ── -->
+    <!-- ── Output Card ── -->
     <section class="card output-card" id="outputCard" aria-live="polite" aria-label="Generated song output" hidden>
 
       <div class="output-header">
         <div class="output-meta" id="outputMeta"></div>
-        <button class="copy-btn" id="copyBtn" title="Copy to clipboard">⎘ Copy</button>
+        <button class="copy-btn" id="copyBtn" title="Copy to clipboard">Copy</button>
       </div>
 
       <!-- Lyrics -->
       <div class="lyrics-section">
-        <h2 class="section-label">🎤 Generated Verse</h2>
+        <h2 class="section-label">Generated Verse</h2>
         <div class="lyrics-block" id="lyricsBlock"></div>
       </div>
 
       <!-- Chord Progression -->
       <div class="chords-section">
-        <h2 class="section-label">🎼 Chord Progression</h2>
+        <h2 class="section-label">Chord Progression</h2>
         <div class="key-badge-row">
           <span class="key-badge" id="keyBadge"></span>
           <span class="sentiment-badge" id="sentimentBadge"></span>
@@ -130,29 +133,28 @@
     </section>
 
     <!-- ── Loading State ── -->
-    <div class="loading-overlay" id="loadingOverlay" hidden aria-label="Generating…">
-      <div class="loading-cards">
-        <div class="loading-card lc-1">
-          <div class="lc-icon">📝</div>
-          <div class="lc-label">Retrieving lyrics…</div>
-        </div>
-        <div class="loading-arrow">→</div>
-        <div class="loading-card lc-2">
-          <div class="lc-icon">🤖</div>
-          <div class="lc-label">Generating verse…</div>
-        </div>
-        <div class="loading-arrow">→</div>
-        <div class="loading-card lc-3">
-          <div class="lc-icon">🎵</div>
-          <div class="lc-label">Predicting chords…</div>
-        </div>
+    <div class="loading-overlay" id="loadingOverlay" hidden aria-label="Generating&hellip;">
+      <div class="eq-bars" aria-hidden="true">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
       </div>
-      <div class="loading-note">This may take ~20s on first load</div>
+      <div class="loading-steps">
+        <span>Retrieving lyrics</span>
+        <span class="loading-sep">&middot;</span>
+        <span>Generating verse</span>
+        <span class="loading-sep">&middot;</span>
+        <span>Predicting chords</span>
+      </div>
     </div>
 
     <!-- ── Error Banner ── -->
     <div class="error-banner" id="errorBanner" hidden role="alert">
-      <span class="error-icon">⚠</span>
+      <span class="error-icon">!</span>
       <span id="errorMsg"></span>
     </div>
 
@@ -160,8 +162,8 @@
 
   <!-- ── Footer ── -->
   <footer class="site-footer">
-    <p>HarmonyFlow · SEG 4180 · Tyler Desmarais · 2026</p>
-    <p class="footer-stack">RAG · ChromaDB · Mistral-7B · PyTorch LSTM · FastAPI</p>
+    <p>HarmonyFlow &middot; SEG 4180 &middot; Tyler Desmarais &middot; 2026</p>
+    <p class="footer-stack">RAG &middot; Numpy Vector Index &middot; Llama-3.3 via Groq &middot; PyTorch LSTM &middot; FastAPI</p>
   </footer>
 
   <script src="app.js"></script>
